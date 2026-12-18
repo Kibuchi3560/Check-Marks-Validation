@@ -2,6 +2,9 @@
 
 # ONE TO MANY RELATIONSHIP
 
+from os import name
+
+
 class Author:
     def __init__(self, name):
         self.name = name
@@ -129,3 +132,35 @@ cat1 = Cat("Whiskers")
 print(dog1.speak)
 print(dog1.name)
 print(cat1.speak)
+
+## __setattr__ and __getattr__ methods are special methods in Python that allow you to customize the behavior of attribute access and assignment for objects of a class. They are part of Python's data model and can be overridden to implement custom behavior when attributes are accessed or set.
+
+class Widget:
+    def __setattr__(self, name, value):
+        print(f"Setting attribute '{name}' to '{value}'")
+        object.__setattr__(self, name, value)
+
+w = Widget()  # Setting attribute 'color' to 'blue'
+w.color = "red"  # Setting attribute 'color' to 'red'  
+print(w.color)  # red
+
+class Frozen:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+        self._frozen = True  # Flag to indicate that the object is frozen
+
+    def __setattr__(self, name, value):
+        if getattr(self, "_frozen", False):
+            raise AttributeError(f"{type(self).__name__} object is frozen. Cannot modify attribute '{name}'.")
+        object.__setattr__(self, name, value)
+
+f = Frozen("Alice", 30)
+print(f.name, f.age)  # Alice 30
+
+f.name = "Bob"  # Raises AttributeError: Cannot modify attribute 'name' of a frozen object.
+f.age = 35  # Raises AttributeError: Cannot modify attribute 'age' of a frozen object.
+f._frozen = False  # Unfreeze the object
+f.name = "Bob"  # Now it works
+
+print(f.name, f.age)  # Bob 30
