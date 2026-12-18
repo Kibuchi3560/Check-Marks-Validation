@@ -3,6 +3,9 @@
 # ONE TO MANY RELATIONSHIP
 
 from os import name
+import re
+
+from attrs import frozen
 
 
 class Author:
@@ -144,23 +147,76 @@ w = Widget()  # Setting attribute 'color' to 'blue'
 w.color = "red"  # Setting attribute 'color' to 'red'  
 print(w.color)  # red
 
-class Frozen:
-    def __init__(self, name, age):
-        self.name = name
-        self.age = age
-        self._frozen = True  # Flag to indicate that the object is frozen
+# class Frozen:
+#     def __init__(self, name, age):
+#         self.name = name
+#         self.age = age
+#         self._frozen = True  # Flag to indicate that the object is frozen
+
+#     def __setattr__(self, name, value):
+#         if getattr(self, "_frozen", False):
+#             raise AttributeError(f"{type(self).__name__} object is frozen. Cannot modify attribute '{name}'.")
+#         object.__setattr__(self, name, value)
+
+# f = Frozen("Alice", 30)
+# print(f.name, f.age)  # Alice 30
+
+# f.name = "Bob"  # Raises AttributeError: Cannot modify attribute 'name' of a frozen object.
+# f.age = 35  # Raises AttributeError: Cannot modify attribute 'age' of a frozen object.
+# f._frozen = False  # Unfreeze the object
+# f.name = "Bob"  # Now it works
+
+# print(f.name, f.age)  # Bob 30
+
+## Locking ino some atribute while others remain mutable 
+class Config:
+    _mutable = frozenset({"counter"})
+
+    def __init__(self, host, port):
+        self._host = host
+        self._port = port
+        self.counter = 0
+        self._frozen = True
 
     def __setattr__(self, name, value):
-        if getattr(self, "_frozen", False):
-            raise AttributeError(f"{type(self).__name__} object is frozen. Cannot modify attribute '{name}'.")
+        if getattr(self, "_frozen", False) and name not in self._mutable:
+            raise AttributeError( f"Cannot set {name}")
         object.__setattr__(self, name, value)
 
-f = Frozen("Alice", 30)
-print(f.name, f.age)  # Alice 30
+    def __repr__(self):
+        return (f"Host: {self._host}, Port {self._port}, and Counter {self.counter}")
 
-f.name = "Bob"  # Raises AttributeError: Cannot modify attribute 'name' of a frozen object.
-f.age = 35  # Raises AttributeError: Cannot modify attribute 'age' of a frozen object.
-f._frozen = False  # Unfreeze the object
-f.name = "Bob"  # Now it works
+        
+a = Config("localhost" , 800)
+a.counter = 3
+print(a)
 
-print(f.name, f.age)  # Bob 30
+
+#Use of @dataclass(frozen = True) similar to locking as the initial way
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: float
+    y: float
+
+p = Point(39, 20)
+print (p.x , p.y)
+
+## Use of hasattr method to lock on one.
+
+class Trip_deails:
+    def __init__(self, start_date, end_date, location):
+        self._start_date = start_date
+        self._end_date = end_date
+        self._location = location
+
+    @property
+    def end_date (self):
+        return self._end_date
+
+    @end_date.setter
+    def end_date(self, value):
+        if hasattr(self, "")
+
+
