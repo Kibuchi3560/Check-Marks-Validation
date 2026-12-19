@@ -204,12 +204,12 @@ p = Point(39, 20)
 print (p.x , p.y)
 
 ## Use of hasattr method to lock on one.
-
+## Lock the end date only as the other attributes remain mutable
 class Trip_deails:
     def __init__(self, start_date, end_date, location):
-        self._start_date = start_date
+        self.start_date = start_date
         self._end_date = end_date
-        self._location = location
+        self.location = location
 
     @property
     def end_date (self):
@@ -217,6 +217,22 @@ class Trip_deails:
 
     @end_date.setter
     def end_date(self, value):
-        if hasattr(self, "")
+        if hasattr(self, "_end_date"):
+            raise ValueError("End date is already set")
+        self._end_date = value
+
+    def __repr__(self):
+        return f"Trip from {self.start_date} to {self.end_date} in {self.location}"
+
+customer_trip1 = Trip_deails("2024-06-01", "2024-06-10", "Paris")
+print(customer_trip1)
+customer_trip1.end_date = "2024-06-15"  # Raises ValueError: End date is already set
+customer_trip1.location = "London"  # This is allowed
+print(customer_trip1)
+
+      
+    
+        
+
 
 
